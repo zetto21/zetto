@@ -10,10 +10,10 @@ export function PrintToolbar() {
         <div className="flex items-center gap-4">
           <Link
             href="/"
-            className="text-[13px] text-zinc-400 hover:text-zinc-100 transition-colors inline-flex items-center gap-1.5"
+            className="text-[13px] text-zinc-400 hover:text-zinc-100 transition-colors inline-flex min-h-11 items-center gap-1.5"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>웹 포트폴리오로 돌아가기</span>
+            <span><span className="max-sm:hidden">웹 포트폴리오로 </span>돌아가기</span>
           </Link>
           <span className="hidden md:inline text-zinc-700">|</span>
           <span className="hidden md:inline font-mono text-[11px] text-zinc-500">
@@ -24,7 +24,7 @@ export function PrintToolbar() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-md bg-white text-black px-4 py-2 text-xs font-semibold hover:bg-zinc-200 transition-colors cursor-pointer"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md bg-white text-black px-4 py-2 text-xs font-semibold hover:bg-zinc-200 transition-colors cursor-pointer"
         >
           <Printer className="h-3.5 w-3.5" />
           <span>PDF 인쇄 / 저장</span>
