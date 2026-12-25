@@ -1,37 +1,60 @@
 import { DatabaseSync } from "node:sqlite";
 import { resolve } from "node:path";
-import { createBlogPool, initialize } from "./mysql-schema.mjs";
+import { createBlogPool } from "./mysql-schema.mjs";
+import { createPostgresPool, initializePostgres } from "./postgres-schema.mjs";
 
-const source = new DatabaseSync(process.argv[2] ?? resolve(".blog/blog.sqlite"), { readOnly: true });
-const rows = source.prepare("SELECT slug,article,published,version FROM posts ORDER BY rowid").all();
-source.close();
-if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
-const pool = createBlogPool(process.env.DATABASE_URL);
-try {
-  await initialize(pool);
-  const conn = await pool.getConnection();
-  try {
-    await conn.beginTransaction();
-    let inserted = 0;
-    for (const row of rows) {
-      const [existing] = await conn.execute("SELECT article,published,version FROM zetto_posts WHERE slug=? FOR UPDATE", [row.slug]);
-      if (existing.length) {
-        const current = existing[0];
-        if (current.article !== row.article || current.published !== row.published || current.version !== row.version) {
-          throw new Error("Existing MySQL post differs from SQLite: " + row.slug);
-        }
-        continue;
-      }
-      await conn.execute("INSERT INTO zetto_posts (slug,article,published,version) VALUES (?,?,?,?)", [row.slug,row.article,row.published,row.version]);
-      inserted++;
+async function readSource() {
+  if (process.env.MYSQL_SOURCE_URL) {
+    const source = createBlogPool(process.env.MYSQL_SOURCE_URL);
+    try {
+      const [posts] = await source.query("SELECT slug, article, published, version FROM zetto_posts ORDER BY sequence");
+      const [sessions] = await source.query("SELECT id, expires FROM zetto_sessions WHERE expires > ?", [Date.now()]);
+      return { posts, sessions };
+    } finally {
+      await source.end();
     }
-    await conn.commit();
-    console.log({ source: rows.length, inserted, alreadyPresent: rows.length - inserted });
+  }
+
+  const source = new DatabaseSync(process.argv[2] ?? resolve(".blog/blog.sqlite"), { readOnly: true });
+  try {
+    const posts = source.prepare("SELECT slug, article, published, version FROM posts ORDER BY rowid").all();
+    const sessions = source.prepare("SELECT id, expires FROM sessions WHERE expires > ?").all(Date.now());
+    return { posts, sessions };
+  } finally {
+    source.close();
+  }
+}
+
+if (!process.env.DATABASE_URL) throw new Error("PostgreSQL DATABASE_URL is required");
+const pool = createPostgresPool(process.env.DATABASE_URL);
+try {
+  const { posts, sessions } = await readSource();
+  await initializePostgres(pool);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    let inserted = 0;
+    for (const { slug, article, published, version } of posts) {
+      const result = await client.query(`INSERT INTO zetto_posts (slug, article, published, version)
+        VALUES ($1, $2, $3, $4) ON CONFLICT (slug) DO NOTHING`, [slug, article, published, version]);
+      inserted += result.rowCount;
+      if (result.rowCount === 0) {
+        const { rows: [current] } = await client.query("SELECT article, published, version FROM zetto_posts WHERE slug = $1 FOR UPDATE", [slug]);
+        if (current?.article !== article || current.published !== published || current.version !== version) {
+          throw new Error("Existing PostgreSQL post differs from source: " + slug);
+        }
+      }
+    }
+    for (const { id, expires } of sessions) {
+      await client.query("INSERT INTO zetto_sessions (id, expires) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING", [id, expires]);
+    }
+    await client.query("COMMIT");
+    console.log({ posts: posts.length, inserted, sessions: sessions.length });
   } catch (error) {
-    await conn.rollback();
+    await client.query("ROLLBACK");
     throw error;
   } finally {
-    conn.release();
+    client.release();
   }
 } catch (error) {
   console.error("Migration failed:", error.code ?? error.message);

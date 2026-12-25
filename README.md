@@ -34,3 +34,26 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## PostgreSQL storage
+
+Set `DATABASE_URL` to the PostgreSQL connection URL before deploying. Local
+development can use SQLite by leaving it unset or setting `BLOG_STORAGE=sqlite`.
+The app creates the PostgreSQL tables on first use.
+
+Pause admin writes during cutover. Run the migration with the new PostgreSQL
+`DATABASE_URL` and the previous MySQL URL in `MYSQL_SOURCE_URL`. Supply the
+trusted MySQL CA via `MYSQL_SSL_CA` if the old server uses a private CA.
+
+```sh
+node scripts/migrate-blog.mjs
+```
+
+For a SQLite source, leave `MYSQL_SOURCE_URL` unset and pass the database file.
+
+```sh
+node scripts/migrate-blog.mjs /path/to/blog.sqlite
+```
+
+The migration copies posts, drafts, and unexpired sessions. Verify its report
+before changing the web app's runtime `DATABASE_URL` and deploying the new build.

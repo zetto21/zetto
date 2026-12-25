@@ -1,6 +1,5 @@
 import "server-only";
-import { type RowDataPacket, type ResultSetHeader } from "mysql2/promise";
-import { createBlogPool, initialize } from "../../scripts/mysql-schema.mjs";
+import { createPostgresPool, initializePostgres } from "../../scripts/postgres-schema.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -35,12 +34,16 @@ function sqlite() {
 }
 
 type Row = Record<string, unknown>;
-let pool: ReturnType<typeof createBlogPool> | undefined;
+let pool: ReturnType<typeof createPostgresPool> | undefined;
 let ready: Promise<void> | undefined;
 
-async function mysql() {
-  pool ??= createBlogPool(process.env.DATABASE_URL!);
-  ready ??= initialize(pool).catch(error => {
+function postgresUrl() {
+  return process.env.BLOG_STORAGE === "sqlite" ? undefined : process.env.DATABASE_URL;
+}
+
+async function postgres(url: string) {
+  pool ??= createPostgresPool(url);
+  ready ??= initializePostgres(pool).catch(error => {
     ready = undefined;
     throw error;
   });
@@ -49,24 +52,32 @@ async function mysql() {
 }
 
 export async function readRows(sql: string, ...params: (string | number)[]): Promise<Row[]> {
-  if (!process.env.DATABASE_URL || process.env.BLOG_STORAGE === "sqlite") return sqlite().prepare(sql).all(...params);
-  const [rows] = await (await mysql()).execute<RowDataPacket[]>(mysqlSql(sql), params);
+  const url = postgresUrl();
+  if (!url) return sqlite().prepare(sql).all(...params);
+  const { rows } = await (await postgres(url)).query<Row>(postgresSql(sql), params);
   return rows;
 }
 
 export async function writeRows(sql: string, ...params: (string | number)[]) {
-  if (!process.env.DATABASE_URL || process.env.BLOG_STORAGE === "sqlite") return Number(sqlite().prepare(sql).run(...params).changes);
-  const [result] = await (await mysql()).execute<ResultSetHeader>(mysqlSql(sql), params);
-  return result.affectedRows;
+  const url = postgresUrl();
+  if (!url) return Number(sqlite().prepare(sql).run(...params).changes);
+  const { rowCount } = await (await postgres(url)).query(postgresSql(sql), params);
+  return rowCount ?? 0;
 }
 
-function mysqlSql(sql: string) {
-  return sql.replace(/\b(posts|sessions|rowid)\b/g, name => name === "rowid" ? "sequence" : "zetto_" + name);
+function postgresSql(sql: string) {
+  let index = 0;
+  return sql
+    .replace(/\b(posts|sessions)\b/g, name => "zetto_" + name)
+    .replace(/\?/g, () => `$${++index}`);
 }
 
 export async function listPosts(includeDrafts = false): Promise<Post[]> {
+  const order = postgresUrl()
+    ? "(article::json ->> 'date') DESC NULLS LAST, sequence DESC"
+    : "json_extract(article,'$.date') DESC, rowid DESC";
   const rows = await readRows(`SELECT * FROM posts WHERE published=1 OR ?=1
-    ORDER BY json_extract(article,'$.date') DESC, rowid DESC`, Number(includeDrafts));
+    ORDER BY ${order}`, Number(includeDrafts));
   return rows.map(row => ({
     ...JSON.parse(String(row.article)),
     published: Boolean(row.published),
