@@ -1,0 +1,10 @@
+.admin h1 {font-size:clamp(28px,4vw,42px);font-weight:700;letter-spacing:-.05em}
+.admin-bar {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0}
+.admin-bar > :first-child {margin-right:auto}
+.admin label {display:block;font-weight:600;margin:22px 0}
+.admin input,.admin textarea {display:block;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:400;font-size:16px;margin-top:6px}
+.admin button,.admin-bar a {cursor:pointer;color:var(--blue);padding:8px 0}
+.admin .save {display:inline-block;background:#0066cc;color:white;padding:10px 20px;border-radius:26px}
+.admin [role=alert],.admin [value=delete] {color:light-dark(#ae1820,#ff8686)}
+.admin [role] {margin-bottom:16px}
+.admin fieldset:disabled {opacity:.6}

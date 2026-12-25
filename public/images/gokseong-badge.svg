@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="95 73 384 384" width="384" height="384">
+  <title>곡성고등학교</title>
+  <g stroke="#006339" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <ellipse cx="287" cy="265" rx="182" ry="180" fill="white"/>
+    <path d="M106 253H158M132 253C137 183 187 126 253 113M271 87V139C219 145 176 181 163 229"/>
+    <path d="M106 282H160Q167 336 209 367"/>
+    <path d="M416 254C410 194 364 146 305 139V111C380 120 438 179 444 254M411 161L426 151"/>
+    <path d="M416 284C411 318 394 347 367 366C352 378 371 396 387 384C416 363 437 325 441 289C443 270 419 267 416 284Z"/>
+    <path d="M208 427L254 346 313 443M279 385L305 344 361 429"/>
+    <g stroke-width="16.5">
+      <path d="M287 170V188M227 188H346M245 188V263M330 188V263M245 214H330M245 239H330M224 312V264H348V312"/>
+      <rect x="249" y="284" width="76" height="28"/>
+    </g>
+  </g>
+</svg>
