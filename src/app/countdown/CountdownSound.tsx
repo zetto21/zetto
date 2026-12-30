@@ -51,7 +51,12 @@ function play(
   source.buffer = buffer;
   source.loop = loop;
   source.playbackRate.value = rate;
-  gain.gain.value = volume;
+  if (loop) {
+    gain.gain.setValueAtTime(0, context.currentTime);
+    gain.gain.linearRampToValueAtTime(volume, context.currentTime + 0.6);
+  } else {
+    gain.gain.value = volume;
+  }
   source.connect(gain).connect(context.destination);
   source.start(when);
 }
