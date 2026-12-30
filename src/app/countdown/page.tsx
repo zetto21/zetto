@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Countdown } from "./Countdown";
+import { countdownTarget } from "./event";
 
 export const metadata: Metadata = {
   title: "새해 카운트다운",
@@ -15,5 +16,5 @@ export const metadata: Metadata = {
 };
 
 export default function CountdownPage() {
-  return <Countdown target="2027-01-01T00:00:00+09:00" />;
+  return <Countdown target={countdownTarget} />;
 }

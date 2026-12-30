@@ -135,7 +135,7 @@ export function Countdown({ target, previewTime }: { target: string; previewTime
           {target.slice(0, 10)} {target.slice(11, 19)} KST
         </time>
       </section>
-      {previewTime === undefined && <Visitors duration={layoutDuration} onCountChange={setVisitorCount} />}
+      {previewTime === undefined && <Visitors finished={finished} duration={layoutDuration} onCountChange={setVisitorCount} />}
     </main>
   );
 }

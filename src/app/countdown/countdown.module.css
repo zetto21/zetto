@@ -552,3 +552,75 @@
   .topbar:has(.visitorCount) button { grid-column: 3; grid-row: 1 / span 2; }
   .visitorCount { grid-column: 2; grid-row: 1; justify-self: end; }
 }
+
+.greetingButton {
+  min-height: 2.25rem;
+  padding: .25rem .85rem;
+  border: 1px solid #b9d3e67a;
+  border-radius: .5rem;
+  background: #101c2df5;
+  color: #f1f7ff;
+  font: 600 .8rem var(--font-sans);
+  cursor: pointer;
+}
+
+.greetingButton:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.visitors:has(.greetingButton) .crowd {
+  padding-top: 1.5rem;
+}
+
+.greetingBubble {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 0;
+  padding: .08rem .25rem;
+  border-radius: .25rem;
+  background: #101c2ded;
+  color: var(--gold);
+  font: 700 .65rem var(--font-sans);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visitors:has(.greetingButton) .crowd {
+    height: 3.85rem;
+  }
+
+  .crowd li {
+    top: 1.5rem;
+  }
+
+  .crowd li[data-greeting],
+  .crowd li[data-greeting] .mascotFoot {
+    animation-play-state: paused;
+  }
+
+  .page[data-paused="false"] .mascot[data-greeting="wave"] {
+    animation: greeting-hop .7s ease-in-out;
+  }
+
+  .page[data-paused="false"] .mascot[data-greeting="bow"] .mascotBody,
+  .page[data-paused="false"] .mascot[data-greeting="bow"] .mascotEyes,
+  .page[data-paused="false"] .mascot[data-greeting="bow"] .mascotAccessory {
+    transform-origin: center bottom;
+    animation: new-year-bow 1.35s ease-in-out;
+  }
+}
+
+@keyframes greeting-hop {
+  40% { translate: 0 -.45rem; rotate: -8deg; }
+  65% { rotate: 8deg; }
+}
+
+@keyframes new-year-bow {
+  34%, 62% { transform: translateY(.2rem) skewX(-19deg) scaleY(.52); }
+}
+
+@media (max-height: 450px) {
+  .page:has(.greetingButton) { padding-bottom: 6.25rem; }
+}
