@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
 import { profile } from "@/data/profile";
 import { listPosts } from "@/lib/blog";
+import { getPlaylistCard, playlistUrl } from "@/lib/spotify-playlist";
+import styles from "./playlist.module.css";
 
 export const metadata: Metadata = {
   openGraph: {
@@ -18,6 +20,7 @@ export const metadata: Metadata = {
 
 export default async function AboutPage() {
   await connection();
+  const playlistRequest = getPlaylistCard();
   const articles = await listPosts().catch((error: unknown) => {
     if (!(error instanceof Error) || !("code" in error) || error.code !== "ECONNREFUSED") {
       throw error;
@@ -25,6 +28,7 @@ export default async function AboutPage() {
     console.warn("홈 최근 글을 불러오지 못했습니다. PostgreSQL 연결이 거부되었습니다.");
     return null;
   });
+  const playlist = await playlistRequest;
   return (
     <SiteShell>
       <section className="hero">
@@ -49,6 +53,30 @@ export default async function AboutPage() {
             <ChevronRight />
           </Link>
         ))}
+      </section>
+      <section className="chapter" aria-labelledby="playlist-title">
+        <h2 id="playlist-title">플레이리스트</h2>
+        <article className={styles.card}>
+          <Image
+            className={styles.cover}
+            src={playlist.cover}
+            unoptimized
+            alt=""
+            width={300}
+            height={300}
+          />
+          <div className={styles.content}>
+            <h3>{playlist.title}</h3>
+            <p>개그콘서트 ‘아는 노래’에 나온 곡을 모았어요. 매주 일요일 11시에 나무위키를 확인해 새로 올라온 곡을 플레이리스트에 자동으로 추가합니다.</p>
+            <a
+              className={styles.open}
+              href={playlistUrl}
+              aria-label={`${playlist.title} · Spotify에서 열기`}
+            >
+              Spotify에서 열기 <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+        </article>
       </section>
       <section className="about-strip">
         <div className="chapter about-content">

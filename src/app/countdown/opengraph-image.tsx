@@ -26,7 +26,7 @@ export default function CountdownImage() {
         }} />
       ))}
       <div style={{ display: "flex", marginBottom: 34, fontSize: 26, letterSpacing: 7 }}>
-        <span style={{ color: "#80ffcb", marginRight: 15 }}>&gt;</span> NEW YEAR COUNTDOWN
+        <span style={{ color: "#80ffcb", marginRight: 15 }}>&gt;</span> SEE YOU AT MIDNIGHT
       </div>
       <div style={{ display: "flex", gap: 25 }}>
         {Array.from(year, (digit, index) => (

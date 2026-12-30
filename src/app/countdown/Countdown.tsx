@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Visitors } from "./Visitors";
 import { AsciiSky } from "./AsciiSky";
 import { digits } from "./asciiDigits";
+import { countdownDescription, countdownTitle } from "./event";
 import styles from "./countdown.module.css";
 
 const units = [
@@ -90,10 +91,13 @@ export function Countdown({ target, previewTime }: { target: string; previewTime
       </header>
 
       <section className={styles.stage} aria-labelledby="countdown-title">
-        <h1 id="countdown-title" aria-live="polite">
-          <span aria-hidden="true">&gt;</span>
-          {finished ? "새해 복 많이 받으세요!" : `${year} 새해 카운트다운`}
-        </h1>
+        <div className={styles.intro}>
+          <h1 id="countdown-title" aria-live="polite">
+            <span aria-hidden="true">&gt;</span>
+            {finished ? "새해 복 많이 받으세요!" : countdownTitle}
+          </h1>
+          {!finale && <p>{countdownDescription}</p>}
+        </div>
         {finale ? (
           <div className={styles.finale} role="timer">
             <span className="sr-only">{finished ? year + "년" : remaining + "초"}</span>
