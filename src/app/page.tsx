@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,6 +6,15 @@ import { ChevronRight } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
 import { profile } from "@/data/profile";
 import { listPosts } from "@/lib/blog";
+
+export const metadata: Metadata = {
+  openGraph: {
+    title: `앱 개발자 ${profile.koreanName} · ${profile.name}`,
+    description: "일상캘린더와 다중 라이브 알림을 만드는 앱 개발자의 포트폴리오입니다.",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
+};
 
 export default async function AboutPage() {
   await connection();
