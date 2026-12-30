@@ -4,6 +4,7 @@ import { ArrowLeft, Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
+import { CountdownSound } from "./CountdownSound";
 import { Visitors } from "./Visitors";
 import { AsciiSky } from "./AsciiSky";
 import { digits } from "./asciiDigits";
@@ -103,9 +104,12 @@ export function Countdown({ target, previewTime }: { target: string; previewTime
         <span className={styles.clock}>
           {currentTime} <span>KST</span>
         </span>
-        <button type="button" onClick={() => setPaused(!paused)} aria-label={motionLabel} title={motionLabel}>
-          {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
-        </button>
+        <div className={styles.controls}>
+          {previewTime === undefined && <CountdownSound deadline={deadline} />}
+          <button className={styles.motionButton} type="button" onClick={() => setPaused(!paused)} aria-label={motionLabel} title={motionLabel}>
+            {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+          </button>
+        </div>
       </header>
 
       <section className={styles.stage} aria-labelledby="countdown-title">
