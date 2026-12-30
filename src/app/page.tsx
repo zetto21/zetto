@@ -8,7 +8,13 @@ import { listPosts } from "@/lib/blog";
 
 export default async function AboutPage() {
   await connection();
-  const articles = await listPosts();
+  const articles = await listPosts().catch((error: unknown) => {
+    if (!(error instanceof Error) || !("code" in error) || error.code !== "ECONNREFUSED") {
+      throw error;
+    }
+    console.warn("홈 최근 글을 불러오지 못했습니다. PostgreSQL 연결이 거부되었습니다.");
+    return null;
+  });
   return (
     <SiteShell>
       <section className="hero">
@@ -45,7 +51,8 @@ export default async function AboutPage() {
       </section>
       <section className="chapter">
         <h2>최근 글</h2>
-        {articles.slice(0,3).map(a => (
+        {articles === null && <p>최근 글을 잠시 불러올 수 없어요.</p>}
+        {articles?.slice(0, 3).map(a => (
           <Link key={a.slug} className="work-row" href={`/writing/${a.slug}`}>
             <div><small>{a.date}</small><h3>{a.title}</h3></div><ChevronRight />
           </Link>

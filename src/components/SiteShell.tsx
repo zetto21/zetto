@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { profile } from "@/data/profile";
 import { ContactIcon } from "@/components/ContactIcon";
 
-const pages = [["소개", "/"], ["프로젝트", "/projects"], ["이력", "/background"], ["글", "/blog"]];
+const pages = [["소개", "/"], ["프로젝트", "/projects"], ["이력", "/background"], ["글", "/blog"], ["카운트다운", "/countdown"]];
 
 function toggleTheme() {
   const root = document.documentElement;
