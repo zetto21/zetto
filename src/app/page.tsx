@@ -7,16 +7,21 @@ import { SiteShell } from "@/components/SiteShell";
 import { profile } from "@/data/profile";
 import { listPosts } from "@/lib/blog";
 import { getPlaylistCard, playlistUrl } from "@/lib/spotify-playlist";
+import { socialImage } from "@/lib/social-image";
 import styles from "./playlist.module.css";
 
-export const metadata: Metadata = {
-  openGraph: {
-    title: `앱 개발자 ${profile.koreanName} · ${profile.name}`,
-    description: "일상캘린더와 다중 라이브 알림을 만드는 앱 개발자의 포트폴리오입니다.",
-    type: "website",
-  },
-  twitter: { card: "summary_large_image" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const image = await socialImage("/images/portfolio-og.jpg", "앱 개발자 제토의 포트폴리오", "image/jpeg");
+  return {
+    openGraph: {
+      title: `앱 개발자 ${profile.koreanName} · ${profile.name}`,
+      description: "일상캘린더와 다중 라이브 알림을 만드는 앱 개발자의 포트폴리오입니다.",
+      type: "website",
+      images: [image],
+    },
+    twitter: { card: "summary_large_image", images: [image] },
+  };
+}
 
 export default async function AboutPage() {
   await connection();

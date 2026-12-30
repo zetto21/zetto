@@ -78,7 +78,7 @@ export function Countdown({ target, previewTime }: { target: string; previewTime
     <main className={styles.page} data-paused={paused} data-finished={finished} data-scene={scene}>
       <AsciiSky deadline={deadline} paused={paused} />
       <header className={styles.topbar}>
-        <Link href="/"><ArrowLeft size={17} aria-hidden /> 포트폴리오</Link>
+        <Link href="/"><ArrowLeft size={17} aria-hidden /> 제토의 포트폴리오</Link>
         {visitorCount !== undefined && (
           <span className={styles.visitorCount}>접속 중 {visitorCount}명</span>
         )}
@@ -139,7 +139,12 @@ export function Countdown({ target, previewTime }: { target: string; previewTime
           {target.slice(0, 10)} {target.slice(11, 19)} KST
         </time>
       </section>
-      {previewTime === undefined && <Visitors finished={finished} duration={layoutDuration} onCountChange={setVisitorCount} />}
+      <footer className={styles.footer}>
+        {previewTime === undefined && (
+          <Visitors finished={finished} duration={layoutDuration} onCountChange={setVisitorCount} />
+        )}
+        <small>©2026 taeyeol Ryu. All rights reserved.</small>
+      </footer>
     </main>
   );
 }

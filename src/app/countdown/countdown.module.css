@@ -390,9 +390,21 @@
   to { transform: scale(1); filter: brightness(1); }
 }
 
-.visitors {
+.footer {
   position: absolute;
   inset: auto 1rem max(.75rem, env(safe-area-inset-bottom));
+  display: grid;
+  gap: .3rem;
+  text-align: center;
+  color: #d0dde6;
+  text-shadow: 0 1px 4px #050810;
+}
+
+.footer small {
+  font-size: .68rem;
+}
+
+.visitors {
   display: grid;
   justify-items: center;
   gap: .35rem;
@@ -636,5 +648,5 @@
 }
 
 @media (max-height: 450px) {
-  .page:has(.greetingButton) { padding-bottom: 6.25rem; }
+  .page:has(.greetingButton) { padding-bottom: 7.5rem; }
 }
